@@ -57,23 +57,34 @@ async function enterVR(){
   try{
     const s=await navigator.xr.requestSession('immersive-vr',{optionalFeatures:['local-floor']});
     await gl.makeXRCompatible?.();
-    const layer=new XRWebGLLayer(s,gl,{alpha:false,antialias:true,framebufferScaleFactor:.75});
+    const layer=new XRWebGLLayer(s,gl,{alpha:false,antialias:true,framebufferScaleFactor:.6});
     if('fixedFoveation'in layer)layer.fixedFoveation=1;
     s.updateRenderState({baseLayer:layer,depthNear:.05,depthFar:100});
     xrSpace=await s.requestReferenceSpace('local-floor').catch(()=>s.requestReferenceSpace('local'));
     try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume()}catch(e){}
-    xr=s;lastHead=null;headY0=null;needCentre=true;menuArmed=false;menuSince=performance.now();scoped=false;stick=look=null;firing=false;
-    s.addEventListener('end',()=>{xr=null;gunAim=null;stick=null;firing=false;scoped=false;$('vr').blur();gl.bindFramebuffer(gl.FRAMEBUFFER,null)});
+    xr=s;stats={frames:0,noPose:0,error:'',start:performance.now()};lastHead=null;headY0=null;needCentre=true;menuArmed=false;menuSince=performance.now();scoped=false;stick=look=null;firing=false;
+    s.addEventListener('end',()=>{report();xr=null;gunAim=null;stick=null;firing=false;scoped=false;$('vr').blur();gl.bindFramebuffer(gl.FRAMEBUFFER,null)});
     s.requestAnimationFrame(vrFrame);
   }catch(e){$('msg').textContent='VR could not start: '+e.message+'. Open the game directly in the Quest browser, not inside another page.'}
 }
 function buzz(src,power,ms){const h=src?.gamepad?.hapticActuators?.[0];h?.pulse?.(power,ms)?.catch?.(()=>{})}
 
-let prevT=0;
+let prevT=0,stats={frames:0,noPose:0,error:'',start:0};
+// shown on the start screen after leaving VR, so a problem can be reported
+function report(){
+  const secs=(performance.now()-stats.start)/1000,err=gl.isContextLost()?0:gl.getError();
+  $('msg').textContent=`VR report (v2): ${stats.frames} frames in ${secs.toFixed(0)}s, no tracking ${stats.noPose}, graphics lost ${gl.isContextLost()?'yes':'no'}, gl ${err}. ${stats.error||'No errors.'}`;
+  $('menu').hidden=false;mode='menu';
+}
 function vrFrame(t,frame){
   const s=frame.session;s.requestAnimationFrame(vrFrame);
+  try{drawVR(t,frame,s)}
+  catch(e){if(!stats.error){stats.error='Error: '+e.message+' '+String(e.stack||'').split('\n').slice(0,2).join(' ');s.end().catch(()=>{})}}
+}
+function drawVR(t,frame,s){
   const dt=Math.min(.05,(t-prevT)/1000||0);prevT=t;
-  const pose=frame.getViewerPose(xrSpace);if(!pose)return;
+  const pose=frame.getViewerPose(xrSpace);if(!pose){stats.noPose++;return}
+  stats.frames++;
   const hm=pose.transform.matrix,head=pose.transform.position;
   headYaw=Math.atan2(-hm[8],hm[10]);
   if(headY0===null)headY0=head.y; // your height, standing or seated

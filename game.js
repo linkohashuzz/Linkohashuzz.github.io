@@ -1,5 +1,5 @@
 "use strict";
-const $=id=>document.getElementById(id),cv=$('c'),g=cv.getContext('2d'),glc=$('gl'),gl=glc.getContext('webgl2',{antialias:false});
+const $=id=>document.getElementById(id),cv=$('c'),g=cv.getContext('2d'),glc=$('gl'),gl=glc.getContext('webgl2',{antialias:false,xrCompatible:true});
 if(!gl){$('msg').textContent='This browser cannot run 3D graphics (WebGL 2). Try an up to date Chrome or Safari.';$('play').hidden=true;throw new Error('no webgl2')}
 /* ---------- themes ---------- */
 const FH=2.4,SLAB=.12,EYE=.85;
@@ -698,7 +698,7 @@ function drawScene(VP,ex,ey,ez,lite){
   for(const m of marks){part(I,SPHERE,m.x,m.z,m.y,.017,.017,.017,[.015,.012,.01],6);if(m.t<.09)part(I,SPHERE,m.x,m.z,m.y,.05,.05,.05,[1,.75,.3],7)}
   gl.useProgram(BEAM.p);gl.uniformMatrix4fv(BEAM.uVP,false,VP);gl.uniform3f(BEAM.uEye,ex,ey,ez);gl.uniform1f(BEAM.uTime,performance.now()/1000%1000);
   gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE,gl.ZERO,gl.ONE);gl.depthMask(false);
-  gl.bindVertexArray(beams.vao);gl.drawArrays(gl.TRIANGLES,0,beams.n);
+  if(!lite){gl.bindVertexArray(beams.vao);gl.drawArrays(gl.TRIANGLES,0,beams.n)}
   gl.depthMask(true);gl.disable(gl.BLEND);gl.useProgram(prog);gl.uniform1f(U.uFlashI,flash>0?1:0);
 }
 function render(){
@@ -751,6 +751,7 @@ function loop(t){const dt=Math.min(.05,(t-prev)/1000||0);
   // lower the resolution on phones that cannot keep up
   if(mode==='play'&&prev){slow=slow*.97+(t-prev>30?1:0)*.03;if(slow>.6&&quality>.55){quality-=.15;slow=0;resize()}}prev=t;if(!xr){if(mode==='play')update(dt);render();hud();}requestAnimationFrame(loop)}
 
+glc.addEventListener('webglcontextlost',e=>{e.preventDefault();$('msg').textContent='The graphics stopped (the device ran out of graphics power). Reload the page.';$('menu').hidden=false;mode='menu';xr?.end()});
 /* ---------- controls ---------- */
 function turn(dx,dy){const k=scoped?.0022:.0062;pl.a+=dx*k;pl.p=Math.max(-.7,Math.min(.7,pl.p-dy*k*.8))}
 cv.addEventListener('pointerdown',e=>{if(mode!=='play')return;cv.setPointerCapture(e.pointerId);
