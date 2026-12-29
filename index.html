@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Facility Shootout</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="claude:search" content="A first-person shooter game set in a facility with five armed guards who patrol and shoot back. Move with a thumb stick, drag to aim, hold Fire to keep shooting and tap Scope to zoom. Lit 3D graphics, random multi-floor buildings such as a house, bank or supermarket, with stairs, doors and windows.">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#0b0f14;color:#eef;font-family:system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
+#gl{pointer-events:none}
+.b{position:fixed;border-radius:50%;border:3px solid #fff9;color:#fff;font:800 18px system-ui;touch-action:none;-webkit-tap-highlight-color:transparent;z-index:2}
+#fire{right:calc(16px + env(safe-area-inset-right));bottom:calc(34px + env(safe-area-inset-bottom));width:100px;height:100px;background:#d9363ecc}
+#door{right:calc(35px + env(safe-area-inset-right));bottom:calc(232px + env(safe-area-inset-bottom));width:58px;height:58px;background:#b45309cc;font-size:24px}
+.b[hidden]{display:none}
+#scope{right:calc(30px + env(safe-area-inset-right));bottom:calc(150px + env(safe-area-inset-bottom));width:72px;height:72px;background:#1d4ed8cc;font-size:14px}
+.on{filter:brightness(1.5)}
+#menu{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:#0b0f14e6;padding:24px}
+#menu{justify-content:safe center;overflow:auto;touch-action:pan-y}
+#menu p{font-size:14px;margin:4px 0}
+#menu>*{flex-shrink:0}
+#menu[hidden]{display:none}
+#menu h1{margin:0 0 8px;font-size:30px}
+#menu p{max-width:340px;line-height:1.5;margin:6px 0;color:#bcd}
+#vr{margin-top:12px;padding:14px 32px;font:800 20px system-ui;border:0;border-radius:12px;background:#8b5cf6;color:#fff}
+#vr[hidden]{display:none}
+#play{margin-top:16px;padding:14px 44px;font:800 20px system-ui;border:0;border-radius:12px;background:#22c55e;color:#052e16}
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<canvas id="c"></canvas>
+<button id="scope" class="b">SCOPE</button>
+<button id="fire" class="b">FIRE</button>
+<button id="door" class="b" aria-label="Open or close door">O</button>
+<div id="menu">
+<h1 id="title">Facility Shootout</h1>
+<p id="msg">Every level is a new building with several floors: facility, house, bank, supermarket, office, hospital, school, warehouse. The guards get tougher each time.</p>
+<p>Left thumb: move. Drag elsewhere: look around, up and down. Hold FIRE to keep shooting. O opens doors. Play sideways.</p>
+<p><small>Keyboard: WASD move, drag or arrows to look, Space fire, F scope, O door.</small></p>
+<button id="play">PLAY</button>
+<button id="vr" hidden>PLAY IN VR</button>
+</div>
+<script src="game.js"></script>
+<script src="vr.js"></script>
+</body>
+</html>
